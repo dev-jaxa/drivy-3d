@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createRubberNormalMap } from './rubberNormals.js';
 import { createWheelContactShadowTexture } from './textures.js';
@@ -183,7 +184,12 @@ export function createCar() {
     return out;
   }
 
-  new GLTFLoader().load('/models/g63.glb', ({ scene: model }) => {
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath('/draco/');
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setDRACOLoader(dracoLoader);
+
+  gltfLoader.load('/models/g63.glb', ({ scene: model }) => {
     model.updateMatrixWorld(true);
     const rawBounds = new THREE.Box3().setFromObject(model);
     const rawSize = rawBounds.getSize(new THREE.Vector3());
@@ -291,6 +297,8 @@ export function createCar() {
     }
 
     rig.add(g63Container);
+  }, undefined, (err) => {
+    console.error('[DRIVY] Failed to load /models/g63.glb:', err);
   });
 
   function setPaintColor(colorKeyOrHex) {
