@@ -264,15 +264,28 @@ export function createAtmosphere(scene, renderer) {
 
   let hdrSky = null;
   let hdrEnvironment = null;
-  new HDRLoader().load('/models/snow-sky-2k.hdr', texture => {
-    texture.mapping = THREE.EquirectangularReflectionMapping;
-    const generator = new THREE.PMREMGenerator(renderer);
-    hdrEnvironment = generator.fromEquirectangular(texture);
-    generator.dispose();
-    hdrSky = texture;
-  }, undefined, () => {
-    // Keep the procedural sky and lighting if the HDR file cannot be loaded.
-  });
+  let hdrStarted = false;
+
+  function loadHDRI() {
+    if (hdrStarted) return;
+    hdrStarted = true;
+    new HDRLoader().load(
+      '/models/snow-sky-2k.hdr',
+      (texture) => {
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        const generator = new THREE.PMREMGenerator(renderer);
+        hdrEnvironment = generator.fromEquirectangular(texture);
+        generator.dispose();
+        hdrSky = texture;
+      },
+      undefined,
+      () => {
+        // Keep the procedural sky and lighting if the HDR file cannot be loaded.
+      }
+    );
+  }
+  // Fallback timer so HDRI always loads even if car callback is delayed
+  setTimeout(loadHDRI, 2500);
 
   const target = clonePhaseState(WEATHER_PHASES[0]);
   const current = clonePhaseState(WEATHER_PHASES[0]);
@@ -398,5 +411,5 @@ export function createAtmosphere(scene, renderer) {
     return current;
   }
 
-  return { apply };
+  return { apply, loadHDRI };
 }

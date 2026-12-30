@@ -20,7 +20,7 @@ export const CAR_PAINTS = {
  * - Presses tires solidly onto asphalt with exact per-wheel contact shadows + chassis AO (zero floating)
  * - Static body baked by material for minimal draw calls
  */
-export function createCar() {
+export function createCar({ onLoaded } = {}) {
   const root = new THREE.Group();
   const rig = new THREE.Group();
   root.add(rig);
@@ -186,6 +186,8 @@ export function createCar() {
 
   const dracoLoader = new DRACOLoader();
   dracoLoader.setDecoderPath('/draco/');
+  dracoLoader.setWorkerLimit(4);
+  dracoLoader.preload();
   const gltfLoader = new GLTFLoader();
   gltfLoader.setDRACOLoader(dracoLoader);
 
@@ -297,8 +299,11 @@ export function createCar() {
     }
 
     rig.add(g63Container);
+    dracoLoader.dispose();
+    if (onLoaded) onLoaded();
   }, undefined, (err) => {
     console.error('[DRIVY] Failed to load /models/g63.glb:', err);
+    if (onLoaded) onLoaded();
   });
 
   function setPaintColor(colorKeyOrHex) {

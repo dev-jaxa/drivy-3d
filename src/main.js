@@ -75,9 +75,9 @@ let qualityCooldown = 0;
 // =========================================================
 const world = createWorldChunks(scene);
 const puddleReflections = createPuddleReflections(scene, world);
-const car = createCar();
-scene.add(car.root);
 const atmosphere = createAtmosphere(scene, renderer);
+const car = createCar({ onLoaded: () => atmosphere.loadHDRI() });
+scene.add(car.root);
 const particles = createParticles(scene);
 const wheelSpray = createWheelSpray(scene);
 const tireTracks = createTireTracks(scene);
