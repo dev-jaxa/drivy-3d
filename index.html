@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DRIVY — G63 3D &amp; AI-гид Макс</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <canvas id="rain-lens" class="rain-lens"></canvas>
+
+    <!-- Whisper-thin top-left telemetry pill -->
+    <div class="mini-status hud-item" id="hud-top-left">
+      <span class="pulse-dot"></span>
+      <span class="brand-name">DRIVY</span>
+      <span class="v-line"></span>
+      <span class="mono-val"><span id="speed-readout">101</span> <small>KM/H</small></span>
+      <span class="v-line"></span>
+      <span id="weather-label" class="weather-val">Ночной ливень</span>
+    </div>
+
+    <!-- Ultra-minimalist bottom-left capsule + streamlined popover -->
+    <div class="mini-dock-wrap hud-item">
+      <div id="hud-popover" class="hud-popover hidden">
+        <div class="pop-section">
+          <span class="pop-label">ПОГОДА</span>
+          <div class="pill-group" id="weather-group">
+            <button class="pill active" data-weather="auto">Авто</button>
+            <button class="pill" data-weather="rain">Ливень</button>
+            <button class="pill" data-weather="mud">Грязь</button>
+            <button class="pill" data-weather="snow">Снег</button>
+            <button class="pill" data-weather="sunset">Закат</button>
+          </div>
+        </div>
+
+        <div class="pop-section">
+          <span class="pop-label">КАМЕРА</span>
+          <div class="pill-group" id="camera-group">
+            <button class="pill active" data-cam="chase">Сзади</button>
+            <button class="pill" data-cam="side">Сбоку</button>
+          </div>
+        </div>
+
+        <div class="pop-row">
+          <div class="pop-section">
+            <span class="pop-label">ЦВЕТ G63</span>
+            <div class="paint-group" id="paint-group">
+              <button class="paint-dot active" data-paint="nero" style="background:#1c2230" title="Nero Daytona"></button>
+              <button class="paint-dot" data-paint="rosso" style="background:#c8101c" title="Rosso Corsa"></button>
+              <button class="paint-dot" data-paint="blu" style="background:#0e4da4" title="Blu Corsa"></button>
+              <button class="paint-dot" data-paint="giallo" style="background:#eab308" title="Giallo Modena"></button>
+              <button class="paint-dot" data-paint="argento" style="background:#9aa4b2" title="Argento"></button>
+              <button class="paint-dot" data-paint="verde" style="background:#0d5c38" title="Verde British"></button>
+            </div>
+          </div>
+          <div class="pop-section speed-sec">
+            <span class="pop-label">СКОРОСТЬ</span>
+            <input type="range" id="speed-slider" min="10" max="65" step="1" value="28" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Crisp SVG floating capsule (no stages, just Scene / Camera / Sound / Hide) -->
+      <div class="mini-capsule">
+        <button id="btn-popover" class="cap-btn" title="Настройки сцены">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Сцена</span>
+        </button>
+
+        <span class="cap-sep"></span>
+
+        <button id="btn-quick-cam" class="cap-btn" title="Переключить камеру (Сзади / Сбоку)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span id="btn-cam-text">Сзади</span>
+        </button>
+
+        <span class="cap-sep"></span>
+
+        <button id="btn-audio" class="cap-btn cap-audio" title="Спокойная музыка и дождь">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="btn-audio-text">Звук</span>
+        </button>
+
+        <button id="btn-hide-hud" class="cap-btn cap-icon" title="Скрыть HUD (H)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="btn-show-hud" class="btn-show-hud hidden">Показать HUD (H)</button>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
